@@ -10,5 +10,7 @@ proxies:
   - {name: Hy2, type: hysteria2, server: 1.2.3.4, port: 443, password: pw, sni: a.com, ports: 20000-30000, up: 50, down: 100}
   - {name: TUIC, type: tuic, server: 1.2.3.4, port: 443, uuid: 11111111-2222-3333-4444-555555555555, password: pw, sni: a.com, alpn: [h3], congestion-controller: bbr}
   - {name: AnyTLS, type: anytls, server: 1.2.3.4, port: 443, password: pw, sni: a.com, idle-session-check-interval: 30, idle-session-timeout: 30, min-idle-session: 1}
+  - {name: Socks5, type: socks5, server: 198.51.100.10, port: 7890, udp: true}
+  - {name: HTTP-Proxy, type: http, server: 198.51.100.10, port: 7890}
 proxy-groups:
   - {name: Custom, type: select, proxies: [SS-obfs, VMess-ws, DIRECT]}

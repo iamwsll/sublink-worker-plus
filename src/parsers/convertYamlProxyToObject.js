@@ -278,6 +278,54 @@ export function convertYamlProxyToObject(p) {
                 tls
             };
         }
+        case 'socks5':
+        case 'socks': {
+            const port = parseInt(p.port);
+            if (!p.server || Number.isNaN(port)) return null;
+            const tls = p.tls
+                ? {
+                    enabled: true,
+                    ...(p.sni || p.servername ? { server_name: p.sni || p.servername } : {}),
+                    insecure: !!p['skip-cert-verify'],
+                    ...(p['client-fingerprint'] ? { utls: { enabled: true, fingerprint: p['client-fingerprint'] } } : {})
+                }
+                : undefined;
+            return {
+                tag: name,
+                type: 'socks',
+                server: p.server,
+                server_port: port,
+                version: '5',
+                ...(p.username !== undefined && p.username !== '' ? { username: String(p.username) } : {}),
+                ...(p.password !== undefined && p.password !== '' ? { password: String(p.password) } : {}),
+                ...(typeof p.udp !== 'undefined' ? { udp: !!p.udp } : {}),
+                ...(tls ? { tls } : {})
+            };
+        }
+        case 'http': {
+            const port = parseInt(p.port);
+            if (!p.server || Number.isNaN(port)) return null;
+            const tls = p.tls
+                ? {
+                    enabled: true,
+                    ...(p.sni || p.servername ? { server_name: p.sni || p.servername } : {}),
+                    insecure: !!p['skip-cert-verify'],
+                    ...(p['client-fingerprint'] ? { utls: { enabled: true, fingerprint: p['client-fingerprint'] } } : {})
+                }
+                : undefined;
+            return {
+                tag: name,
+                type: 'http',
+                server: p.server,
+                server_port: port,
+                ...(p.username !== undefined && p.username !== '' ? { username: String(p.username) } : {}),
+                ...(p.password !== undefined && p.password !== '' ? { password: String(p.password) } : {}),
+                ...(p.headers && typeof p.headers === 'object' && !Array.isArray(p.headers) && Object.keys(p.headers).length > 0
+                    ? { headers: p.headers }
+                    : {}),
+                ...(tls ? { tls } : {})
+            };
+        }
         default:
             return null;
     }

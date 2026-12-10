@@ -131,6 +131,48 @@ export class SurgeConfigBuilder extends BaseConfigBuilder {
                     surgeProxy += `, udp-relay-mode=${proxy.udp_relay_mode}`;
                 }
                 break;
+            case 'socks':
+            case 'socks5': {
+                const surgeType = proxy.tls?.enabled ? 'socks5-tls' : 'socks5';
+                surgeProxy = `${proxy.tag} = ${surgeType}, ${proxy.server}, ${proxy.server_port}`;
+                if (proxy.username) {
+                    surgeProxy += `, username=${proxy.username}`;
+                }
+                if (proxy.password) {
+                    surgeProxy += `, password=${proxy.password}`;
+                }
+                if (proxy.tls?.enabled) {
+                    if (proxy.tls.server_name) {
+                        surgeProxy += `, sni=${proxy.tls.server_name}`;
+                    }
+                    if (proxy.tls.insecure) {
+                        surgeProxy += ', skip-cert-verify=true';
+                    }
+                }
+                if (proxy.udp) {
+                    surgeProxy += ', udp-relay=true';
+                }
+                break;
+            }
+            case 'http': {
+                const surgeType = proxy.tls?.enabled ? 'https' : 'http';
+                surgeProxy = `${proxy.tag} = ${surgeType}, ${proxy.server}, ${proxy.server_port}`;
+                if (proxy.username) {
+                    surgeProxy += `, username=${proxy.username}`;
+                }
+                if (proxy.password) {
+                    surgeProxy += `, password=${proxy.password}`;
+                }
+                if (proxy.tls?.enabled) {
+                    if (proxy.tls.server_name) {
+                        surgeProxy += `, sni=${proxy.tls.server_name}`;
+                    }
+                    if (proxy.tls.insecure) {
+                        surgeProxy += ', skip-cert-verify=true';
+                    }
+                }
+                break;
+            }
             default:
                 surgeProxy = `# ${proxy.tag} - Unsupported proxy type: ${proxy.type}`;
         }

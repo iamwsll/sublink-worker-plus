@@ -45,6 +45,8 @@ ss://YWVzLTEyOC1nY206cHc=@1.2.3.4:8389?plugin=obfs-local%3Bobfs%3Dtls%3Bobfs-hos
 ss://YWVzLTEyOC1nY206cHc=@1.2.3.4:8390?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Btls%3Bhost%3Da.com%3Bpath%3D%2Fws#SS-v2ray-plugin
 ss://YWVzLTEyOC1nY206cHc=@1.2.3.4:8391?plugin=shadow-tls%3Bhost%3Da.com#SS-shadow-tls
 anytls://pw@1.2.3.4:443?sni=a.com&insecure=1#AnyTLS
+socks5://198.51.100.10:7890#Socks5-plain
+socks5://user:pass@1.2.3.4:1080?udp=true#Socks5-auth
 hysteria2://pw@1.2.3.4:443?sni=a.com&mport=20000-30000&obfs=salamander&obfs-password=x#Hy2-ports
 vmess://not-base64!!
 vmess://eyJhZGQiOiIxLjIuMy40IiwicG9ydCI6IjQ0MyI=

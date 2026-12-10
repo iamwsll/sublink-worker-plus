@@ -316,6 +316,39 @@ export class ClashConfigBuilder extends BaseConfigBuilder {
                     ...(minIdleSession !== undefined ? { 'min-idle-session': minIdleSession } : {}),
                 };
             }
+            case 'socks':
+            case 'socks5':
+                return {
+                    name: proxy.tag,
+                    type: 'socks5',
+                    server: proxy.server,
+                    port: proxy.server_port,
+                    ...(proxy.username ? { username: proxy.username } : {}),
+                    ...(proxy.password ? { password: proxy.password } : {}),
+                    ...(proxy.tls?.enabled ? {
+                        tls: true,
+                        'skip-cert-verify': !!proxy.tls.insecure,
+                        ...(proxy.tls.server_name ? { sni: proxy.tls.server_name } : {}),
+                        ...(proxy.tls.utls?.fingerprint ? { 'client-fingerprint': proxy.tls.utls.fingerprint } : {})
+                    } : {}),
+                    udp: getClashUdpValue(proxy)
+                };
+            case 'http':
+                return {
+                    name: proxy.tag,
+                    type: 'http',
+                    server: proxy.server,
+                    port: proxy.server_port,
+                    ...(proxy.username ? { username: proxy.username } : {}),
+                    ...(proxy.password ? { password: proxy.password } : {}),
+                    ...(proxy.tls?.enabled ? {
+                        tls: true,
+                        'skip-cert-verify': !!proxy.tls.insecure,
+                        ...(proxy.tls.server_name ? { sni: proxy.tls.server_name } : {}),
+                        ...(proxy.tls.utls?.fingerprint ? { 'client-fingerprint': proxy.tls.utls.fingerprint } : {})
+                    } : {}),
+                    ...(proxy.headers && Object.keys(proxy.headers).length > 0 ? { headers: proxy.headers } : {})
+                };
             default:
                 return proxy; // Return as-is if no specific conversion is defined
         }
@@ -323,8 +356,9 @@ export class ClashConfigBuilder extends BaseConfigBuilder {
 
     addProxyToConfig(proxy) {
         this.config.proxies = this.config.proxies || [];
-        // A forced UDP value is an explicit user override, so it wins over per-node settings
-        if (typeof this.forceUdp === 'boolean' && proxy && typeof proxy === 'object') {
+        // A forced UDP value is an explicit user override, so it wins over per-node settings.
+        // HTTP CONNECT proxies are TCP-only and do not carry a udp option.
+        if (typeof this.forceUdp === 'boolean' && proxy && typeof proxy === 'object' && proxy.type !== 'http') {
             proxy = { ...proxy, udp: this.forceUdp };
         }
         addProxyWithDedup(this.config.proxies, proxy, {

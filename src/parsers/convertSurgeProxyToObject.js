@@ -185,10 +185,54 @@ export function convertSurgeProxyToObject(line) {
                 } : undefined
             };
 
+        case 'socks5':
+        case 'socks5-tls': {
+            const positional = parts.slice(3).filter(p => p && !p.includes('='));
+            const username = params.username ?? positional[0];
+            const password = params.password ?? positional[1];
+            const tlsEnabled = type === 'socks5-tls' || parseBool(params.tls);
+            const udp = params['udp-relay'] !== undefined ? parseBool(params['udp-relay']) : undefined;
+            return {
+                tag,
+                type: 'socks',
+                server,
+                server_port: port,
+                version: '5',
+                ...(username ? { username } : {}),
+                ...(password ? { password } : {}),
+                ...(udp !== undefined ? { udp } : {}),
+                ...(tlsEnabled ? {
+                    tls: {
+                        enabled: true,
+                        server_name: params.sni || params['server-name'] || server,
+                        insecure: parseBool(params['skip-cert-verify'])
+                    }
+                } : {})
+            };
+        }
+
         case 'http':
-        case 'https':
-            // Skip HTTP/HTTPS proxy types
-            return null;
+        case 'https': {
+            const positional = parts.slice(3).filter(p => p && !p.includes('='));
+            const username = params.username ?? positional[0];
+            const password = params.password ?? positional[1];
+            const tlsEnabled = type === 'https' || parseBool(params.tls);
+            return {
+                tag,
+                type: 'http',
+                server,
+                server_port: port,
+                ...(username ? { username } : {}),
+                ...(password ? { password } : {}),
+                ...(tlsEnabled ? {
+                    tls: {
+                        enabled: true,
+                        server_name: params.sni || params['server-name'] || server,
+                        insecure: parseBool(params['skip-cert-verify'])
+                    }
+                } : {})
+            };
+        }
 
         case 'direct':
         case 'reject':

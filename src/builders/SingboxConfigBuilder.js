@@ -111,6 +111,9 @@ export class SingboxConfigBuilder extends BaseConfigBuilder {
         // AnyTLS arrived in sing-box 1.12; 1.11 rejects the unknown outbound
         // type and with it the whole config.
         if (proxy.type === 'anytls' && this.singboxVersion === '1.11') return null;
+        // sing-box socks outbound does not support TLS; dropping TLS-wrapped
+        // socks nodes avoids sending plaintext to a TLS endpoint or failing schema check.
+        if ((proxy.type === 'socks' || proxy.type === 'socks5') && proxy.tls?.enabled) return null;
 
         // Create a shallow copy to avoid mutating the original
         const sanitized = { ...proxy };
@@ -201,6 +204,15 @@ export class SingboxConfigBuilder extends BaseConfigBuilder {
             delete sanitized.auth;
             delete sanitized.recv_window_conn;
             delete sanitized.fast_open;
+        }
+
+        if (sanitized.type === 'socks' || sanitized.type === 'socks5') {
+            sanitized.type = 'socks';
+            sanitized.version = sanitized.version ? String(sanitized.version) : '5';
+            delete sanitized.tls;
+        }
+        if (sanitized.type === 'http' && sanitized.tls && !sanitized.tls.enabled) {
+            delete sanitized.tls;
         }
 
         return sanitized;
